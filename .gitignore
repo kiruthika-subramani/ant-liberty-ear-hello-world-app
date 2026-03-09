@@ -1,0 +1,22 @@
+# Build artifacts
+/dist/
+/build-output/
+/build/tools/
+
+# Ivy local cache/bootstrap
+/.ivy/
+
+# Downloaded/extracted local tooling
+/downloads/
+/tools/
+
+# Liberty runtime server outputs (if using a local runtime outside /tools in future)
+/wlp/usr/servers/*/logs/
+/wlp/usr/servers/*/workarea/
+/wlp/usr/servers/*/apps/*.ear
+/wlp/usr/servers/*/apps/*.war
+
+# IDE / OS
+.DS_Store
+.idea/
+*.iml

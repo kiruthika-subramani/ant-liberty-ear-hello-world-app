@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="hello-ear" default="deploy" basedir="." xmlns:ivy="antlib:org.apache.ivy.ant">
+    <property file="build.properties"/>
+
+    <target name="clean">
+        <delete dir="${dist.dir}"/>
+        <delete dir="${build.dir}"/>
+    </target>
+
+    <target name="init">
+        <mkdir dir="${dist.dir}"/>
+        <mkdir dir="${build.dir}"/>
+        <mkdir dir="${ivy.lib.dir}"/>
+    </target>
+
+    <target name="check-ivy" depends="init">
+        <property name="ivy.jar" value="${ivy.lib.dir}/ivy-2.5.3.jar"/>
+        <available file="${ivy.jar}" property="ivy.present"/>
+    </target>
+
+    <target name="download-ivy" depends="check-ivy" unless="ivy.present">
+        <get src="https://repo1.maven.org/maven2/org/apache/ivy/ivy/2.5.3/ivy-2.5.3.jar"
+             dest="${ivy.jar}"
+             usetimestamp="true"/>
+    </target>
+
+    <target name="bootstrap-ivy" depends="download-ivy"/>
+
+    <target name="resolve" depends="bootstrap-ivy">
+        <taskdef uri="antlib:org.apache.ivy.ant"
+                 resource="org/apache/ivy/ant/antlib.xml"
+                 classpath="${ivy.jar}"/>
+        <ivy:resolve file="ivy.xml"/>
+    </target>
+
+    <target name="package-war" depends="resolve">
+        <jar destfile="${build.dir}/${war.name}" basedir="${web.dir}"/>
+    </target>
+
+    <target name="package-ear" depends="package-war">
+        <mkdir dir="${build.dir}/ear-staging"/>
+        <copy todir="${build.dir}/ear-staging/META-INF">
+            <fileset dir="${ear.dir}/META-INF"/>
+        </copy>
+        <copy file="${build.dir}/${war.name}" todir="${build.dir}/ear-staging"/>
+        <jar destfile="${dist.dir}/${ear.name}" basedir="${build.dir}/ear-staging"/>
+    </target>
+
+    <target name="deploy" depends="package-ear">
+        <mkdir dir="${server.apps.dir}"/>
+        <copy file="${dist.dir}/${ear.name}" tofile="${server.apps.dir}/${ear.name}"/>
+    </target>
+</project>
