@@ -4,9 +4,8 @@ This project builds a JSP-only WAR, packages it into an EAR, and runs it on IBM 
 
 ## Prerequisites
 
-- Java 21+ (`java -version`)
+- JDK 11 (required by build script)
 - Apache Ant 1.10+
-- Open Liberty runtime (`wlp`), or WebSphere Liberty with the `server` command available
 
 ## Project layout
 
@@ -17,30 +16,35 @@ This project builds a JSP-only WAR, packages it into an EAR, and runs it on IBM 
 
 ## Build and deploy locally
 
-1. Create a Liberty server (one time):
+1. Set JDK 11:
 
 ```bash
-server create defaultServer
+export JAVA_HOME=/path/to/jdk11
+export PATH="$JAVA_HOME/bin:$PATH"
 ```
 
-2. Copy project server config:
+2. Run deploy (this downloads and installs Liberty to `/ibm/liberty/wlp`, creates `defaultServer`, packages EAR, and deploys it):
 
 ```bash
-cp liberty/server.xml "$WLP_USER_DIR/servers/defaultServer/server.xml"
+ant -f build/build.xml deploy
 ```
 
-If `WLP_USER_DIR` is not set, it is usually `<wlp-install>/usr`.
-
-3. Build and deploy EAR:
+If `/ibm` is not writable in your environment, use a writable override:
 
 ```bash
-ant -f build/build.xml -Dserver.apps.dir="$WLP_USER_DIR/servers/defaultServer/apps" deploy
+ant -f build/build.xml -Dliberty.base.dir="$PWD/.local-liberty" deploy
 ```
 
-4. Start Liberty:
+3. Start Liberty:
 
 ```bash
-server start defaultServer
+/ibm/liberty/wlp/bin/server start defaultServer
+```
+
+If you used the override path:
+
+```bash
+$PWD/.local-liberty/wlp/bin/server start defaultServer
 ```
 
 ## Verify
@@ -56,5 +60,11 @@ Expected page content:
 ## Stop server
 
 ```bash
-server stop defaultServer
+/ibm/liberty/wlp/bin/server stop defaultServer
+```
+
+If you used the override path:
+
+```bash
+$PWD/.local-liberty/wlp/bin/server stop defaultServer
 ```

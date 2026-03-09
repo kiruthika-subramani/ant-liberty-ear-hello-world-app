@@ -2,6 +2,7 @@
 /dist/
 /build-output/
 /build/tools/
+/.local-liberty/
 
 # Ivy local cache/bootstrap
 /.ivy/
