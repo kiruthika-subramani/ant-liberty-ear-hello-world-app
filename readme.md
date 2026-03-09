@@ -35,6 +35,14 @@ If `/ibm` is not writable in your environment, use a writable override:
 ant -f build/build.xml -Dliberty.base.dir="$PWD/.local-liberty" deploy
 ```
 
+Windows example (PowerShell, recommended base dir override):
+
+```powershell
+$env:JAVA_HOME="C:\path\to\jdk11"
+$env:Path="$env:JAVA_HOME\bin;$env:Path"
+ant -f build\build.xml -Dliberty.base.dir=C:/ibm/liberty deploy
+```
+
 3. Start Liberty:
 
 ```bash

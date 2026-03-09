@@ -47,14 +47,18 @@
         <mkdir dir="${liberty.download.dir}"/>
         <get src="${liberty.url}" dest="${liberty.zip}" usetimestamp="true"/>
         <unzip src="${liberty.zip}" dest="${liberty.base.dir}" overwrite="false"/>
-        <chmod dir="${liberty.install.dir}/bin" includes="**/*" perm="755"/>
+        <chmod dir="${liberty.install.dir}/bin" includes="**/*" perm="755" osfamily="unix"/>
     </target>
 
     <target name="setup-liberty-server" depends="install-liberty">
         <mkdir dir="${liberty.install.dir}/usr/servers"/>
-        <exec executable="${liberty.install.dir}/bin/server" failonerror="true">
+        <exec executable="${liberty.install.dir}/bin/server" failonerror="true" osfamily="unix">
             <arg value="create"/>
             <arg value="${liberty.server.name}"/>
+        </exec>
+        <exec executable="cmd" failonerror="true" osfamily="windows">
+            <arg value="/c"/>
+            <arg line="&quot;${liberty.install.dir}/bin/server.bat&quot; create ${liberty.server.name}"/>
         </exec>
         <copy file="${liberty.server.xml}"
               tofile="${liberty.install.dir}/usr/servers/${liberty.server.name}/server.xml"
