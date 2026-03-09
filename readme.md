@@ -29,6 +29,8 @@ export PATH="$JAVA_HOME/bin:$PATH"
 ant -f build/build.xml deploy
 ```
 
+This command is safe to run repeatedly. If `defaultServer` already exists, it is reused, and `liberty/server.xml` is copied again on every deploy so configuration changes are applied.
+
 If `/ibm` is not writable in your environment, use a writable override:
 
 ```bash

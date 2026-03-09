@@ -50,7 +50,11 @@
         <chmod dir="${liberty.install.dir}/bin" includes="**/*" perm="755" osfamily="unix"/>
     </target>
 
-    <target name="setup-liberty-server" depends="install-liberty">
+    <target name="check-liberty-server" depends="install-liberty">
+        <available file="${liberty.install.dir}/usr/servers/${liberty.server.name}" type="dir" property="liberty.server.exists"/>
+    </target>
+
+    <target name="create-liberty-server" depends="check-liberty-server" unless="liberty.server.exists">
         <mkdir dir="${liberty.install.dir}/usr/servers"/>
         <exec executable="${liberty.install.dir}/bin/server" failonerror="true" osfamily="unix">
             <arg value="create"/>
@@ -60,6 +64,9 @@
             <arg value="/c"/>
             <arg line="&quot;${liberty.install.dir}/bin/server.bat&quot; create ${liberty.server.name}"/>
         </exec>
+    </target>
+
+    <target name="setup-liberty-server" depends="create-liberty-server">
         <copy file="${liberty.server.xml}"
               tofile="${liberty.install.dir}/usr/servers/${liberty.server.name}/server.xml"
               overwrite="true"/>
